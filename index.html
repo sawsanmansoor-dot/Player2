@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشغل التورنت المتقدم - TorrentStream Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(26, 31, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-bg {
+            background: url('resources/hero-torrent.png') center/cover;
+            position: relative;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 26, 0.7);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            border-radius: 10px;
+            height: 8px;
+            transition: width 0.3s ease;
+        }
+        .peer-node {
+            width: 12px;
+            height: 12px;
+            background: #06b6d4;
+            border-radius: 50%;
+            position: absolute;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        .torrent-card {
+            transition: all 0.3s ease;
+        }
+        .torrent-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+        }
+        .control-button {
+            transition: all 0.2s ease;
+        }
+        .control-button:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+        #networkCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-white overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold gradient-text">TorrentStream Pro</div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-blue-400 hover:text-blue-300 transition-colors">المشغل الرئيسي</a>
+                    <a href="remote.html" class="text-gray-300 hover:text-white transition-colors">التحكم عن بُعد</a>
+                    <a href="library.html" class="text-gray-300 hover:text-white transition-colors">المكتبة</a>
+                    <a href="settings.html" class="text-gray-300 hover:text-white transition-colors">الإعدادات</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-400">متصل • 12 نظير</div>
+                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg h-96 flex items-center justify-center relative overflow-hidden pt-16">
+        <canvas id="networkCanvas" class="absolute inset-0"></canvas>
+        <div class="text-center z-10 relative">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 gradient-text" data-splitting>
+                بث مباشر أثناء التنزيل
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                مشغل تورنت متقدم يتيح لك مشاهدة الأفلام والمسلسلات أثناء التنزيل مع دعم كامل للأجهزة الذكية
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="showUploadDialog()" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-lg font-semibold transition-all glow-effect">
+                    إضافة تورنت جديد
+                </button>
+                <button onclick="showDemoPlayer()" class="bg-gray-700 hover:bg-gray-600 px-8 py-3 rounded-lg font-semibold transition-all">
+                    تجربة المشغل
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Torrent Management Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="glass-panel rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                        التورنتات النشطة
+                    </h3>
+                    
+                    <!-- Active Torrents List -->
+                    <div class="space-y-3" id="torrentList">
+                        <!-- Demo Torrent Cards -->
+                        <div class="torrent-card glass-panel rounded-lg p-4 cursor-pointer" onclick="selectTorrent('movie1')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium truncate">Inception.2010.1080p</span>
+                                <span class="text-xs text-green-400">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="progress-bar" style="width: 85%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-400">
+                                <span>2.1 MB/s ↓</span>
+                                <span>15 دقيقة متبقية</span>
+                            </div>
+                        </div>
+
+                        <div class="torrent-card glass-panel rounded-lg p-4 cursor-pointer" onclick="selectTorrent('series1')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium truncate">Breaking.Bad.S01</span>
+                                <span class="text-xs text-orange-400">45%</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="progress-bar" style="width: 45%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-400">
+                                <span>1.8 MB/s ↓</span>
+                                <span>32 دقيقة متبقية</span>
+                            </div>
+                        </div>
+
+                        <div class="torrent-card glass-panel rounded-lg p-4 cursor-pointer" onclick="selectTorrent('music1')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium truncate">Album.Collection</span>
+                                <span class="text-xs text-blue-400">92%</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="progress-bar" style="width: 92%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-400">
+                                <span>3.2 MB/s ↓</span>
+                                <span>3 دقائق متبقية</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Torrent Button -->
+                    <button onclick="showUploadDialog()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 py-2 rounded-lg font-medium transition-colors">
+                        + إضافة تورنت
+                    </button>
+                </div>
+
+                <!-- Statistics Panel -->
+                <div class="glass-panel rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">إحصائيات النظام</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">السرعة التنزيل</span>
+                            <span class="font-mono text-green-400">7.1 MB/s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">السرعة الرفع</span>
+                            <span class="font-mono text-orange-400">2.3 MB/s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">الأقران المتصلون</span>
+                            <span class="font-mono text-blue-400">12/45</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">نسبة التوزيع</span>
+                            <span class="font-mono text-cyan-400">3.08</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Player Area -->
+            <div class="lg:col-span-2">
+                <!-- Video Player -->
+                <div class="glass-panel rounded-lg overflow-hidden mb-6">
+                    <div class="relative aspect-video bg-black" id="videoPlayer">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mb-4 mx-auto control-button" onclick="playDemoVideo()">
+                                    <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-400">اضغط للبدء في البث المباشر</p>
+                            </div>
+                        </div>
+
+                        <!-- Player Controls (Hidden initially) -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4 opacity-0 transition-opacity" id="playerControls">
+                            <div class="flex items-center space-x-4 mb-2">
+                                <button class="control-button w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center" onclick="togglePlay()">
+                                    <svg id="playIcon" class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                    </svg>
+                                    <svg id="pauseIcon" class="w-5 h-5 text-white hidden" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M5 4.5A1.5 1.5 0 016.5 3h1A1.5 1.5 0 019 4.5v11A1.5 1.5 0 017.5 17h-1A1.5 1.5 0 015 15.5v-11zM12.5 3h1A1.5 1.5 0 0115 4.5v11a1.5 1.5 0 01-1.5 1.5h-1A1.5 1.5 0 0112 15.5v-11A1.5 1.5 0 0112.5 3z"/>
+                                    </svg>
+                                </button>
+                                <div class="flex-1">
+                                    <input type="range" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="seekBar" min="0" max="100" value="0">
+                                </div>
+                                <span class="text-sm font-mono" id="timeDisplay">00:00 / 00:00</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <button class="control-button w-8 h-8 flex items-center justify-center" onclick="toggleMute()">
+                                        <svg id="volumeIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.617.793L4.828 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.828l3.555-3.793A1 1 0 019.383 3.076zM12 6.5a1 1 0 011.414 0 5 5 0 010 7.071A1 1 0 0112 12.157 3 3 0 0012 7.843z"/>
+                                        </svg>
+                                    </button>
+                                    <input type="range" class="w-20 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer" id="volumeBar" min="0" max="100" value="75">
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <select class="bg-gray-700 text-white text-sm rounded px-2 py-1" id="qualitySelect">
+                                        <option value="1080p">1080p</option>
+                                        <option value="720p">720p</option>
+                                        <option value="480p">480p</option>
+                                    </select>
+                                    <button class="control-button w-8 h-8 flex items-center justify-center" onclick="toggleFullscreen()">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 11-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Torrent Info -->
+                <div class="glass-panel rounded-lg p-6 mb-6" id="torrentInfo">
+                    <h3 class="text-lg font-semibold mb-4">معلومات التورنت</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-400" id="downloadSpeed">2.1</div>
+                            <div class="text-sm text-gray-400">MB/s تحميل</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-400" id="uploadSpeed">0.8</div>
+                            <div class="text-sm text-gray-400">MB/s رفع</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-400" id="peersConnected">8</div>
+                            <div class="text-sm text-gray-400">أقران متصلون</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-cyan-400" id="completion">85</div>
+                            <div class="text-sm text-gray-400">% اكتمال</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bandwidth Chart -->
+                <div class="glass-panel rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">استهلاك النطاق الترددي</h3>
+                    <div id="bandwidthChart" style="height: 200px;"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="lg:col-span-1">
+                <!-- File List -->
+                <div class="glass-panel rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">ملفات التورنت</h3>
+                    <div class="space-y-2" id="fileList">
+                        <div class="flex items-center justify-between p-2 rounded hover:bg-gray-700 cursor-pointer">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-blue-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                </svg>
+                                <span class="text-sm">Inception.mp4</span>
+                            </div>
+                            <span class="text-xs text-green-400">✓</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded hover:bg-gray-700 cursor-pointer">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-orange-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                </svg>
+                                <span class="text-sm">Sample.mkv</span>
+                            </div>
+                            <span class="text-xs text-orange-400">⏳</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded hover:bg-gray-700 cursor-pointer">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                </svg>
+                                <span class="text-sm">README.txt</span>
+                            </div>
+                            <span class="text-xs text-gray-400">⏸</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subtitle Selection -->
+                <div class="glass-panel rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">الترجمة</h3>
+                    <select class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 mb-3">
+                        <option value="">اختر ترجمة...</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                    <button class="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded-lg font-medium transition-colors">
+                        تحميل ترجمة
+                    </button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="glass-panel rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">إجراءات سريعة</h3>
+                    <div class="space-y-2">
+                        <button class="w-full bg-green-600 hover:bg-green-700 py-2 rounded-lg font-medium transition-colors">
+                            استئناف الكل
+                        </button>
+                        <button class="w-full bg-yellow-600 hover:bg-yellow-700 py-2 rounded-lg font-medium transition-colors">
+                            إيقاف مؤقت
+                        </button>
+                        <button class="w-full bg-red-600 hover:bg-red-700 py-2 rounded-lg font-medium transition-colors">
+                            إيقاف الكل
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Downloads Carousel -->
+        <div class="mt-8">
+            <div class="glass-panel rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-6">التنزيلات الأخيرة</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="recentDownloads">
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('movie1')">
+                        <div class="aspect-video bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">The Matrix</div>
+                        <div class="text-xs text-gray-400">1080p • مكتمل</div>
+                    </div>
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('series1')">
+                        <div class="aspect-video bg-gradient-to-br from-green-600 to-blue-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">Breaking Bad</div>
+                        <div class="text-xs text-gray-400">مسلسل • مكتمل</div>
+                    </div>
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('movie2')">
+                        <div class="aspect-video bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">Interstellar</div>
+                        <div class="text-xs text-gray-400">4K • مكتمل</div>
+                    </div>
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('music1')">
+                        <div class="aspect-video bg-gradient-to-br from-orange-600 to-red-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">Pink Floyd</div>
+                        <div class="text-xs text-gray-400">موسيقى • مكتمل</div>
+                    </div>
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('movie3')">
+                        <div class="aspect-video bg-gradient-to-br from-cyan-600 to-blue-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">Blade Runner</div>
+                        <div class="text-xs text-gray-400">720p • مكتمل</div>
+                    </div>
+                    <div class="torrent-card cursor-pointer" onclick="playMedia('series2')">
+                        <div class="aspect-video bg-gradient-to-br from-yellow-600 to-orange-600 rounded-lg mb-2 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-medium truncate">Stranger Things</div>
+                        <div class="text-xs text-gray-400">مسلسل • مكتمل</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Dialog Modal -->
+    <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-panel rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-xl font-semibold mb-4">إضافة تورنت جديد</h3>
+            
+            <!-- Drag and Drop Area -->
+            <div class="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center mb-4" id="dropArea">
+                <svg class="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                <p class="text-gray-400 mb-2">اسحب ملف التورنت هنا</p>
+                <p class="text-sm text-gray-500">أو</p>
+                <input type="file" id="torrentFile" accept=".torrent" class="hidden" onchange="handleFileSelect(event)">
+                <button onclick="document.getElementById('torrentFile').click()" class="mt-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm transition-colors">
+                    اختيار ملف
+                </button>
+            </div>
+
+            <!-- Magnet Link Input -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">أو أدخل رابط مغناطيسي:</label>
+                <input type="text" id="magnetLink" placeholder="magnet:?xt=urn:btih:..." class="w-full bg-gray-700 text-white rounded-lg px-3 py-2">
+            </div>
+
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeUploadDialog()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition-colors">
+                    إلغاء
+                </button>
+                <button onclick="addTorrent()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded transition-colors">
+                    إضافة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 TorrentStream Pro. مشغل تورنت متقدم مع دعم البث المباشر.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

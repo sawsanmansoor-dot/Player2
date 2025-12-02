@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المكتبة - TorrentStream Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splide@4.1.4/dist/css/splide.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(26, 31, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .media-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .media-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.2);
+        }
+        .category-tab {
+            transition: all 0.2s ease;
+        }
+        .category-tab.active {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            color: white;
+        }
+        .search-input {
+            background: rgba(55, 65, 81, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+        .splide__slide {
+            padding: 0 8px;
+        }
+        .splide__arrow {
+            background: rgba(37, 99, 235, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+        }
+        .splide__arrow:hover {
+            background: rgba(37, 99, 235, 1);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                    </a>
+                    <h1 class="text-xl font-semibold mr-4 gradient-text">المكتبة</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleView()" class="text-gray-300 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Search and Filter -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Search Bar -->
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="searchInput" placeholder="ابحث عن أفلام، مسلسلات، موسيقى..." 
+                           class="w-full search-input rounded-lg px-4 py-3 pl-12 text-white placeholder-gray-400 focus:outline-none">
+                    <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                
+                <!-- Sort Options -->
+                <div class="flex items-center space-x-4">
+                    <select id="sortSelect" class="bg-gray-700 text-white rounded-lg px-3 py-2">
+                        <option value="recent">الأحدث</option>
+                        <option value="name">الاسم</option>
+                        <option value="size">الحجم</option>
+                        <option value="progress">نسبة الاكتمال</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="mb-8">
+            <div class="flex flex-wrap gap-2" id="categoryTabs">
+                <button class="category-tab active px-4 py-2 rounded-lg font-medium" onclick="filterCategory('all')">
+                    الكل
+                </button>
+                <button class="category-tab px-4 py-2 rounded-lg font-medium bg-gray-700 hover:bg-gray-600" onclick="filterCategory('movies')">
+                    الأفلام
+                </button>
+                <button class="category-tab px-4 py-2 rounded-lg font-medium bg-gray-700 hover:bg-gray-600" onclick="filterCategory('tv')">
+                    المسلسلات
+                </button>
+                <button class="category-tab px-4 py-2 rounded-lg font-medium bg-gray-700 hover:bg-gray-600" onclick="filterCategory('music')">
+                    الموسيقى
+                </button>
+                <button class="category-tab px-4 py-2 rounded-lg font-medium bg-gray-700 hover:bg-gray-600" onclick="filterCategory('documents')">
+                    المستندات
+                </button>
+            </div>
+        </div>
+
+        <!-- Continue Watching Section -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M19 10a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                استكمال المشاهدة
+            </h2>
+            
+            <div class="splide" id="continueWatching">
+                <div class="splide__track">
+                    <ul class="splide__list" id="continueWatchingList">
+                        <li class="splide__slide">
+                            <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('inception')">
+                                <div class="relative">
+                                    <div class="aspect-video bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                                        <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50">
+                                        <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 right-2">
+                                        <div class="w-full bg-gray-700 rounded-full h-1">
+                                            <div class="bg-blue-500 h-1 rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold truncate">Inception</h3>
+                                    <p class="text-sm text-gray-400">فيلم • 2h 28m</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-xs text-blue-400">65% مكتمل</span>
+                                        <span class="text-xs text-gray-400 mr-auto">01:36:15</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('breakingbad')">
+                                <div class="relative">
+                                    <div class="aspect-video bg-gradient-to-br from-green-600 to-blue-600 flex items-center justify-center">
+                                        <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50">
+                                        <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 right-2">
+                                        <div class="w-full bg-gray-700 rounded-full h-1">
+                                            <div class="bg-blue-500 h-1 rounded-full" style="width: 30%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold truncate">Breaking Bad S01E03</h3>
+                                    <p class="text-sm text-gray-400">مسلسل • 47m</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-xs text-blue-400">30% مكتمل</span>
+                                        <span class="text-xs text-gray-400 mr-auto">00:14:10</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('interstellar')">
+                                <div class="relative">
+                                    <div class="aspect-video bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
+                                        <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50">
+                                        <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 right-2">
+                                        <div class="w-full bg-gray-700 rounded-full h-1">
+                                            <div class="bg-blue-500 h-1 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold truncate">Interstellar</h3>
+                                    <p class="text-sm text-gray-400">فيلم • 2h 49m</p>
+                                    <div class="flex items-center mt-2">
+                                        <span class="text-xs text-blue-400">85% مكتمل</span>
+                                        <span class="text-xs text-gray-400 mr-auto">02:24:30</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recently Added -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                المضاف حديثاً
+            </h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="recentlyAdded">
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('matrix')">
+                    <div class="aspect-video bg-gradient-to-br from-blue-600 to-purple-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">The Matrix</h3>
+                        <p class="text-xs text-gray-400">فيلم • 1080p</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('stranger')">
+                    <div class="aspect-video bg-gradient-to-br from-yellow-600 to-orange-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">Stranger Things</h3>
+                        <p class="text-xs text-gray-400">مسلسل • 4K</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('pinkfloyd')">
+                    <div class="aspect-video bg-gradient-to-br from-orange-600 to-red-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">Pink Floyd</h3>
+                        <p class="text-xs text-gray-400">موسيقى • FLAC</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('bladerunner')">
+                    <div class="aspect-video bg-gradient-to-br from-cyan-600 to-blue-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">Blade Runner</h3>
+                        <p class="text-xs text-gray-400">فيلم • 720p</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('documentary')">
+                    <div class="aspect-video bg-gradient-to-br from-indigo-600 to-purple-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">Nature Documentary</h3>
+                        <p class="text-xs text-gray-400">وثائقي • 1080p</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="media-card glass-panel rounded-lg overflow-hidden" onclick="playMedia('tutorial')">
+                    <div class="aspect-video bg-gradient-to-br from-teal-600 to-green-600 rounded-t-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                        </svg>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-medium text-sm truncate">Programming Tutorial</h3>
+                        <p class="text-xs text-gray-400">تعليمي • 1080p</p>
+                        <div class="flex items-center mt-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Media Grid -->
+        <div>
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-semibold flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                    جميع الوسائط
+                </h2>
+                <div class="text-sm text-gray-400">
+                    <span id="mediaCount">24</span> عنصر
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="mediaGrid">
+                <!-- Media items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Media Info Modal -->
+    <div id="mediaModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="glass-panel rounded-lg max-w-2xl w-full mx-4 max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-semibold" id="modalTitle">معلومات الوسائط</h3>
+                    <button onclick="closeMediaModal()" class="text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-1">
+                        <div class="aspect-video bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center mb-4" id="modalThumbnail">
+                            <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold mb-2">معلومات الملف</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">الاسم:</span>
+                                        <span id="modalFileName">Inception.2010.1080p.BluRay.mkv</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">الحجم:</span>
+                                        <span id="modalFileSize">8.5 GB</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">الجودة:</span>
+                                        <span id="modalQuality">1080p</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">المدة:</span>
+                                        <span id="modalDuration">2h 28m</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">الترميز:</span>
+                                        <span id="modalCodec">H.264</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold mb-2">الإحصائيات</h4>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div class="bg-gray-800 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-blue-400" id="modalDownloadSpeed">2.1</div>
+                                        <div class="text-gray-400">MB/s تحميل</div>
+                                    </div>
+                                    <div class="bg-gray-800 rounded-lg p-3 text-center">
+                                        <div class="text-lg font-bold text-green-400" id="modalPeers">8</div>
+                                        <div class="text-gray-400">أقران متصلون</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3 pt-4">
+                                <button onclick="playMediaFromModal()" class="flex-1 bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                                    تشغيل
+                                </button>
+                                <button onclick="downloadMedia()" class="flex-1 bg-green-600 hover:bg-green-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                                    تحميل
+                                </button>
+                                <button onclick="addToWatchlist()" class="bg-gray-600 hover:bg-gray-500 py-2 px-4 rounded-lg font-medium transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 TorrentStream Pro. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Library JavaScript
+        let currentCategory = 'all';
+        let currentSort = 'recent';
+        let mediaData = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLibrary();
+        });
+
+        function initializeLibrary() {
+            // Initialize carousel
+            initializeCarousel();
+            
+            // Load media data
+            loadMediaData();
+            
+            // Initialize search
+            initializeSearch();
+            
+            // Initialize sort
+            initializeSort();
+        }
+
+        function initializeCarousel() {
+            const splide = new Splide('#continueWatching', {
+                type: 'loop',
+                perPage: 3,
+                perMove: 1,
+                gap: '1rem',
+                pagination: false,
+                breakpoints: {
+                    768: {
+                        perPage: 2,
+                    },
+                    480: {
+                        perPage: 1,
+                    }
+                }
+            });
+            
+            splide.mount();
+        }
+
+        function loadMediaData() {
+            // Sample media data
+            mediaData = [
+                { id: 'inception', name: 'Inception', type: 'movie', quality: '1080p', size: '8.5 GB', duration: '2h 28m', status: 'completed', date: '2024-01-15', progress: 100 },
+                { id: 'breakingbad', name: 'Breaking Bad', type: 'tv', quality: '1080p', size: '45.2 GB', duration: '5 مواسم', status: 'completed', date: '2024-01-14', progress: 100 },
+                { id: 'interstellar', name: 'Interstellar', type: 'movie', quality: '4K', size: '15.3 GB', duration: '2h 49m', status: 'completed', date: '2024-01-13', progress: 100 },
+                { id: 'matrix', name: 'The Matrix', type: 'movie', quality: '1080p', size: '7.8 GB', duration: '2h 16m', status: 'completed', date: '2024-01-12', progress: 100 },
+                { id: 'stranger', name: 'Stranger Things', type: 'tv', quality: '4K', size: '32.1 GB', duration: '4 مواسم', status: 'completed', date: '2024-01-11', progress: 100 },
+                { id: 'pinkfloyd', name: 'Pink Floyd Discography', type: 'music', quality: 'FLAC', size: '12.4 GB', duration: '15 ألبوم', status: 'completed', date: '2024-01-10', progress: 100 },
+                { id: 'bladerunner', name: 'Blade Runner 2049', type: 'movie', quality: '720p', size: '6.2 GB', duration: '2h 44m', status: 'completed', date: '2024-01-09', progress: 100 },
+                { id: 'documentary', name: 'Nature Documentary', type: 'documentary', quality: '1080p', size: '4.1 GB', duration: '1h 32m', status: 'completed', date: '2024-01-08', progress: 100 },
+                { id: 'tutorial', name: 'Programming Tutorial', type: 'documentary', quality: '1080p', size: '3.7 GB', duration: '8h 15m', status: 'completed', date: '2024-01-07', progress: 100 },
+                { id: 'gameofthrones', name: 'Game of Thrones', type: 'tv', quality: '1080p', size: '67.8 GB', duration: '8 مواسم', status: 'completed', date: '2024-01-06', progress: 100 },
+                { id: 'avatar', name: 'Avatar', type: 'movie', quality: '4K', size: '18.9 GB', duration: '2h 42m', status: 'completed', date: '2024-01-05', progress: 100 },
+                { id: 'beatles', name: 'The Beatles Collection', type: 'music', quality: 'FLAC', size: '8.9 GB', duration: '12 ألبوم', status: 'completed', date: '2024-01-04', progress: 100 },
+                { id: 'pulpfiction', name: 'Pulp Fiction', type: 'movie', quality: '1080p', size: '9.1 GB', duration: '2h 34m', status: 'completed', date: '2024-01-03', progress: 100 },
+                { id: 'westworld', name: 'Westworld', type: 'tv', quality: '1080p', size: '28.4 GB', duration: '3 مواسم', status: 'completed', date: '2024-01-02', progress: 100 },
+                { id: 'shawshank', name: 'The Shawshank Redemption', type: 'movie', quality: '1080p', size: '8.7 GB', duration: '2h 22m', status: 'completed', date: '2024-01-01', progress: 100 },
+                { id: 'radiohead', name: 'Radiohead Discography', type: 'music', quality: 'FLAC', size: '6.8 GB', duration: '9 ألبوم', status: 'completed', date: '2023-12-31', progress: 100 },
+                { id: 'darkknight', name: 'The Dark Knight', type: 'movie', quality: '4K', size: '16.2 GB', duration: '2h 32m', status: 'completed', date: '2023-12-30', progress: 100 },
+                { id: 'cherobyl', name: 'Chernobyl', type: 'tv', quality: '1080p', size: '11.3 GB', duration: 5, status: 'completed', date: '2023-12-29', progress: 100 },
+                { id: 'dunkirk', name: 'Dunkirk', type: 'movie', quality: '1080p', size: '7.9 GB', duration: '1h 46m', status: 'completed', date: '2023-12-28', progress: 100 },
+                { id: 'ledzeppelin', name: 'Led Zeppelin Collection', type: 'music', quality: 'FLAC', size: '7.5 GB', duration: '8 ألبوم', status: 'completed', date: '2023-12-27', progress: 100 },
+                { id: 'furyroad', name: 'Mad Max: Fury Road', type: 'movie', quality: '4K', size: '14.8 GB', duration: '2h 0m', status: 'completed', date: '2023-12-26', progress: 100 },
+                { id: 'true Detective', name: 'True Detective S01', type: 'tv', quality: '1080p', size: '13.7 GB', duration: 8, status: 'completed', date: '2023-12-25', progress: 100 },
+                { id: 'arrival', name: 'Arrival', type: 'movie', quality: '1080p', size: '8.3 GB', duration: '1h 56m', status: 'completed', date: '2023-12-24', progress: 100 },
+                { id: 'daftpunk', name: 'Daft Punk Discography', type: 'music', quality: 'FLAC', size: '5.9 GB', duration: '6 ألبوم', status: 'completed', date: '2023-12-23', progress: 100 }
+            ];
+            
+            renderMediaGrid();
+        }
+
+        function renderMediaGrid() {
+            const grid = document.getElementById('mediaGrid');
+            const filteredMedia = filterAndSortMedia();
+            
+            grid.innerHTML = '';
+            
+            filteredMedia.forEach(media => {
+                const mediaCard = createMediaCard(media);
+                grid.appendChild(mediaCard);
+            });
+            
+            // Update media count
+            document.getElementById('mediaCount').textContent = filteredMedia.length;
+        }
+
+        function createMediaCard(media) {
+            const card = document.createElement('div');
+            card.className = 'media-card glass-panel rounded-lg overflow-hidden';
+            card.onclick = () => showMediaModal(media);
+            
+            const typeIcon = getTypeIcon(media.type);
+            const gradientClass = getGradientClass(media.type);
+            
+            card.innerHTML = `
+                <div class="aspect-video ${gradientClass} rounded-t-lg flex items-center justify-center relative">
+                    ${typeIcon}
+                    ${media.progress < 100 ? `
+                        <div class="absolute bottom-2 left-2 right-2">
+                            <div class="w-full bg-gray-700 rounded-full h-1">
+                                <div class="bg-blue-500 h-1 rounded-full" style="width: ${media.progress}%"></div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="p-3">
+                    <h3 class="font-medium text-sm truncate">${media.name}</h3>
+                    <p class="text-xs text-gray-400">${getTypeLabel(media.type)} • ${media.quality}</p>
+                    <div class="flex items-center mt-1">
+                        ${media.progress === 100 ? `
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-green-400">مكتمل</span>
+                        ` : `
+                            <div class="w-2 h-2 bg-orange-500 rounded-full mr-1"></div>
+                            <span class="text-xs text-orange-400">${media.progress}%</span>
+                        `}
+                        <span class="text-xs text-gray-400 mr-auto">${media.size}</span>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function getTypeIcon(type) {
+            const icons = {
+                movie: '<svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>',
+                tv: '<svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>',
+                music: '<svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>',
+                documentary: '<svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>'
+            };
+            return icons[type] || icons.movie;
+        }
+
+        function getGradientClass(type) {
+            const gradients = {
+                movie: 'bg-gradient-to-br from-blue-600 to-purple-600',
+                tv: 'bg-gradient-to-br from-green-600 to-blue-600',
+                music: 'bg-gradient-to-br from-orange-600 to-red-600',
+                documentary: 'bg-gradient-to-br from-indigo-600 to-purple-600'
+            };
+            return gradients[type] || gradients.movie;
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                movie: 'فيلم',
+                tv: 'مسلسل',
+                music: 'موسيقى',
+                documentary: 'وثائقي'
+            };
+            return labels[type] || 'فيلم';
+        }
+
+        function filterAndSortMedia() {
+            let filtered = mediaData;
+            
+            // Filter by category
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(media => media.type === currentCategory);
+            }
+            
+            // Sort
+            filtered.sort((a, b) => {
+                switch (currentSort) {
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'size':
+                        return parseFloat(b.size) - parseFloat(a.size);
+                    case 'progress':
+                        return b.progress - a.progress;
+                    case 'recent':
+                    default:
+                        return new Date(b.date) - new Date(a.date);
+                }
+            });
+            
+            return filtered;
+        }
+
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // Update active tab
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                tab.classList.add('bg-gray-700', 'hover:bg-gray-600');
+            });
+            
+            event.target.classList.add('active');
+            event.target.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+            
+            renderMediaGrid();
+        }
+
+        function initializeSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                const filteredMedia = mediaData.filter(media => 
+                    media.name.toLowerCase().includes(query)
+                );
+                
+                const grid = document.getElementById('mediaGrid');
+                grid.innerHTML = '';
+                
+                filteredMedia.forEach(media => {
+                    const mediaCard = createMediaCard(media);
+                    grid.appendChild(mediaCard);
+                });
+                
+                document.getElementById('mediaCount').textContent = filteredMedia.length;
+            });
+        }
+
+        function initializeSort() {
+            const sortSelect = document.getElementById('sortSelect');
+            sortSelect.addEventListener('change', function() {
+                currentSort = this.value;
+                renderMediaGrid();
+            });
+        }
+
+        function showMediaModal(media) {
+            const modal = document.getElementById('mediaModal');
+            
+            // Populate modal with media data
+            document.getElementById('modalTitle').textContent = media.name;
+            document.getElementById('modalFileName').textContent = `${media.name}.${media.quality}.mkv`;
+            document.getElementById('modalFileSize').textContent = media.size;
+            document.getElementById('modalQuality').textContent = media.quality;
+            document.getElementById('modalDuration').textContent = media.duration;
+            document.getElementById('modalCodec').textContent = 'H.264';
+            document.getElementById('modalDownloadSpeed').textContent = '2.1';
+            document.getElementById('modalPeers').textContent = '8';
+            
+            modal.classList.remove('hidden');
+            
+            // Animate modal appearance
+            anime({
+                targets: modal.querySelector('.glass-panel'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuad'
+            });
+        }
+
+        function closeMediaModal() {
+            const modal = document.getElementById('mediaModal');
+            
+            anime({
+                targets: modal.querySelector('.glass-panel'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInQuad',
+                complete: () => {
+                    modal.classList.add('hidden');
+                }
+            });
+        }
+
+        function playMedia(mediaId) {
+            showNotification(`جاري تشغيل: ${mediaId}`, 'info');
+            // Redirect to main player or play directly
+            setTimeout(() => {
+                window.location.href = `index.html?play=${mediaId}`;
+            }, 1000);
+        }
+
+        function playMediaFromModal() {
+            const modal = document.getElementById('mediaModal');
+            const title = document.getElementById('modalTitle').textContent;
+            
+            closeMediaModal();
+            playMedia(title);
+        }
+
+        function downloadMedia() {
+            showNotification('جاري تحميل الملف...', 'info');
+        }
+
+        function addToWatchlist() {
+            showNotification('تمت الإضافة إلى قائمة المشاهدة', 'success');
+        }
+
+        function toggleView() {
+            showNotification('تم تغيير عرض المكتبة', 'info');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 transform translate-x-full`;
+            
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                info: 'bg-blue-600',
+                warning: 'bg-yellow-600'
+            };
+            
+            notification.className += ` ${colors[type] || colors.info}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('mediaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeMediaModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات - TorrentStream Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(26, 31, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2563eb;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        .setting-item {
+            transition: all 0.2s ease;
+        }
+        .setting-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #374151;
+            outline: none;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+        }
+        .range-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-panel">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                    </a>
+                    <h1 class="text-xl font-semibold ml-4 gradient-text">الإعدادات</h1>
+                </div>
+                <button onclick="resetSettings()" class="text-sm text-gray-400 hover:text-white transition-colors">
+                    إعادة تعيين
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Settings Sections -->
+        <div class="space-y-8">
+            
+            <!-- General Settings -->
+            <div class="glass-panel rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    الإعدادات العامة
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">اللغة</h3>
+                            <p class="text-sm text-gray-400">اختر لغة الواجهة</p>
+                        </div>
+                        <select class="bg-gray-700 text-white rounded-lg px-3 py-2" onchange="changeLanguage(this.value)">
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                            <option value="es">Español</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">الوضع المظلم</h3>
+                            <p class="text-sm text-gray-400">تفعيل الوضع المظلم للواجهة</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleDarkMode(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">الإشعارات</h3>
+                            <p class="text-sm text-gray-400">إظهار تنبيهات عند اكتمال التنزيل</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleNotifications(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">التشغيل التلقائي</h3>
+                            <p class="text-sm text-gray-400">بدء التشغيل التلقائي عند اكتمال التنزيل</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" onchange="toggleAutoPlay(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Settings -->
+            <div class="glass-panel rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                    </svg>
+                    إعدادات الشبكة
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-medium">حدود النطاق الترددي</h3>
+                                <p class="text-sm text-gray-400">الحد الأقصى لسرعة التنزيل والرفع</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked onchange="toggleBandwidthLimit(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">الحد الأقصى للتنزيل (MB/s)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" min="0" max="50" value="10" class="flex-1 range-slider" id="downloadLimit">
+                                    <span class="text-sm font-mono w-12" id="downloadLimitValue">10</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">الحد الأقصى للرفع (MB/s)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" min="0" max="20" value="5" class="flex-1 range-slider" id="uploadLimit">
+                                    <span class="text-sm font-mono w-12" id="uploadLimitValue">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-medium">منفذ الاتصال</h3>
+                                <p class="text-sm text-gray-400">منفذ TCP للاتصالات الواردة</p>
+                            </div>
+                        </div>
+                        <input type="number" value="6881" min="1024" max="65535" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2" id="portNumber">
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">UPnP / NAT-PMP</h3>
+                            <p class="text-sm text-gray-400">فتح المنافذ تلقائياً في الراوتر</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleUPnP(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">التشفير</h3>
+                            <p class="text-sm text-gray-400">تشفير الاتصالات بين الأقران</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleEncryption(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Settings -->
+            <div class="glass-panel rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M19 10a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    إعدادات المشغل
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">الجودة الافتراضية</h3>
+                            <p class="text-sm text-gray-400">جودة الفيديو الافتراضية للبث</p>
+                        </div>
+                        <select class="bg-gray-700 text-white rounded-lg px-3 py-2" onchange="changeDefaultQuality(this.value)">
+                            <option value="auto">تلقائي</option>
+                            <option value="1080p">1080p</option>
+                            <option value="720p">720p</option>
+                            <option value="480p">480p</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">الترجمة التلقائية</h3>
+                            <p class="text-sm text-gray-400">تحميل الترجمة تلقائياً</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleAutoSubtitles(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">حفظ تقدم المشاهدة</h3>
+                            <p class="text-sm text-gray-400">حفظ موقع التشغيل عند الخروج</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="toggleSaveProgress(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-medium">حجم الترجمة</h3>
+                                <p class="text-sm text-gray-400">حجم خط الترجمة على الشاشة</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input type="range" min="50" max="200" value="100" class="flex-1 range-slider" id="subtitleSize">
+                            <span class="text-sm font-mono w-12" id="subtitleSizeValue">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Device Management -->
+            <div class="glass-panel rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    إدارة الأجهزة
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-medium">الأجهزة المتصلة</h3>
+                                <p class="text-sm text-gray-400">إدارة الأجهزة المتصلة بالتطبيق</p>
+                            </div>
+                            <button onclick="refreshDevices()" class="text-blue-400 hover:text-blue-300 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-3" id="connectedDevices">
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">سطح المكتب الرئيسي</div>
+                                        <div class="text-sm text-gray-400">متصل • 192.168.1.100</div>
+                                    </div>
+                                </div>
+                                <button onclick="removeDevice('desktop')" class="text-red-400 hover:text-red-300 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M7 2a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2V4a2 2 0 00-2-2H7zm3 14a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">الهاتف الذكي</div>
+                                        <div class="text-sm text-gray-400">متصل • 192.168.1.110</div>
+                                    </div>
+                                </div>
+                                <button onclick="removeDevice('mobile')" class="text-red-400 hover:text-red-300 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-medium">إضافة جهاز جديد</h3>
+                                <p class="text-sm text-gray-400">ربط جهاز جديد بالتطبيق</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button onclick="generateQRCode()" class="flex-1 bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                                توليد رمز QR
+                            </button>
+                            <button onclick="showPairingCode()" class="flex-1 bg-gray-600 hover:bg-gray-500 py-2 px-4 rounded-lg font-medium transition-colors">
+                                رمز الاقتران
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Settings -->
+            <div class="glass-panel rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.372.734 2.942-2.106 2.106a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.106-2.106a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.372.734-2.942 2.106-2.106.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    إعدادات متقدمة
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">وضع المصمم</h3>
+                            <p class="text-sm text-gray-400">إظهار معلومات التطوير والتصحيح</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" onchange="toggleDeveloperMode(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item flex items-center justify-between p-4 rounded-lg">
+                        <div>
+                            <h3 class="font-medium">تسجيل الأحداث</h3>
+                            <p class="text-sm text-gray-400">حفظ سجل الأنشطة للتصحيح</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" onchange="toggleLogging(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item p-4 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-medium">تصدير/استيراد الإعدادات</h3>
+                                <p class="text-sm text-gray-400">نسخ احتياطي أو استعادة الإعدادات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button onclick="exportSettings()" class="flex-1 bg-green-600 hover:bg-green-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                                تصدير الإعدادات
+                            </button>
+                            <button onclick="importSettings()" class="flex-1 bg-blue-600 hover:bg-blue-700 py-2 px-4 rounded-lg font-medium transition-colors">
+                                استيراد الإعدادات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="mt-8 text-center">
+            <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-lg font-semibold transition-colors">
+                حفظ الإعدادات
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 py-8 border-t border-gray-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 TorrentStream Pro. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Settings JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSettings();
+        });
+
+        function initializeSettings() {
+            // Initialize range sliders
+            initializeRangeSliders();
+            
+            // Load saved settings
+            loadSettings();
+        }
+
+        function initializeRangeSliders() {
+            const downloadLimit = document.getElementById('downloadLimit');
+            const uploadLimit = document.getElementById('uploadLimit');
+            const subtitleSize = document.getElementById('subtitleSize');
+            
+            if (downloadLimit) {
+                downloadLimit.addEventListener('input', function() {
+                    document.getElementById('downloadLimitValue').textContent = this.value;
+                });
+            }
+            
+            if (uploadLimit) {
+                uploadLimit.addEventListener('input', function() {
+                    document.getElementById('uploadLimitValue').textContent = this.value;
+                });
+            }
+            
+            if (subtitleSize) {
+                subtitleSize.addEventListener('input', function() {
+                    document.getElementById('subtitleSizeValue').textContent = this.value + '%';
+                });
+            }
+        }
+
+        function loadSettings() {
+            // Simulate loading saved settings
+            const settings = {
+                language: 'ar',
+                darkMode: true,
+                notifications: true,
+                autoPlay: false,
+                bandwidthLimit: true,
+                downloadLimit: 10,
+                uploadLimit: 5,
+                portNumber: 6881,
+                upnp: true,
+                encryption: true,
+                defaultQuality: 'auto',
+                autoSubtitles: true,
+                saveProgress: true,
+                subtitleSize: 100,
+                developerMode: false,
+                logging: false
+            };
+            
+            // Apply loaded settings to UI
+            Object.keys(settings).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = settings[key];
+                    } else if (element.type === 'range') {
+                        element.value = settings[key];
+                        if (key === 'subtitleSize') {
+                            document.getElementById(key + 'Value').textContent = settings[key] + '%';
+                        } else {
+                            document.getElementById(key + 'Value').textContent = settings[key];
+                        }
+                    } else {
+                        element.value = settings[key];
+                    }
+                }
+            });
+        }
+
+        // Settings functions
+        function changeLanguage(lang) {
+            showNotification(`تم تغيير اللغة إلى: ${lang}`, 'success');
+        }
+
+        function toggleDarkMode(enabled) {
+            showNotification(enabled ? 'تم تفعيل الوضع المظلم' : 'تم تعطيل الوضع المظلم', 'info');
+        }
+
+        function toggleNotifications(enabled) {
+            showNotification(enabled ? 'تم تفعيل الإشعارات' : 'تم تعطيل الإشعارات', 'info');
+        }
+
+        function toggleAutoPlay(enabled) {
+            showNotification(enabled ? 'تم تفعيل التشغيل التلقائي' : 'تم تعطيل التشغيل التلقائي', 'info');
+        }
+
+        function toggleBandwidthLimit(enabled) {
+            showNotification(enabled ? 'تم تفعيل حدود النطاق الترددي' : 'تم تعطيل حدود النطاق الترددي', 'info');
+        }
+
+        function toggleUPnP(enabled) {
+            showNotification(enabled ? 'تم تفعيل UPnP' : 'تم تعطيل UPnP', 'info');
+        }
+
+        function toggleEncryption(enabled) {
+            showNotification(enabled ? 'تم تفعيل التشفير' : 'تم تعطيل التشفير', 'info');
+        }
+
+        function changeDefaultQuality(quality) {
+            showNotification(`تم تغيير الجودة الافتراضية إلى: ${quality}`, 'success');
+        }
+
+        function toggleAutoSubtitles(enabled) {
+            showNotification(enabled ? 'تم تفعيل الترجمة التلقائية' : 'تم تعطيل الترجمة التلقائية', 'info');
+        }
+
+        function toggleSaveProgress(enabled) {
+            showNotification(enabled ? 'تم تفعيل حفظ التقدم' : 'تم تعطيل حفظ التقدم', 'info');
+        }
+
+        function toggleDeveloperMode(enabled) {
+            showNotification(enabled ? 'تم تفعيل وضع المصمم' : 'تم تعطيل وضع المصمم', 'info');
+        }
+
+        function toggleLogging(enabled) {
+            showNotification(enabled ? 'تم تفعيل تسجيل الأحداث' : 'تم تعطيل تسجيل الأحداث', 'info');
+        }
+
+        function refreshDevices() {
+            showNotification('جاري تحديث قائمة الأجهزة...', 'info');
+            
+            // Simulate refresh
+            setTimeout(() => {
+                showNotification('تم تحديث قائمة الأجهزة', 'success');
+            }, 1000);
+        }
+
+        function removeDevice(deviceId) {
+            showNotification(`تم إزالة الجهاز: ${deviceId}`, 'warning');
+            
+            // Remove device from UI
+            const deviceElement = event.target.closest('.flex');
+            if (deviceElement) {
+                anime({
+                    targets: deviceElement,
+                    opacity: [1, 0],
+                    height: [deviceElement.offsetHeight, 0],
+                    marginBottom: [12, 0],
+                    duration: 300,
+                    easing: 'easeOutQuad',
+                    complete: () => {
+                        deviceElement.remove();
+                    }
+                });
+            }
+        }
+
+        function generateQRCode() {
+            showNotification('تم توليد رمز QR', 'success');
+        }
+
+        function showPairingCode() {
+            showNotification('رمز الاقتران: TS-2024-PRO', 'info');
+        }
+
+        function exportSettings() {
+            showNotification('تم تصدير الإعدادات', 'success');
+        }
+
+        function importSettings() {
+            showNotification('تم استيراد الإعدادات', 'success');
+        }
+
+        function resetSettings() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات؟')) {
+                showNotification('تم إعادة تعيين الإعدادات', 'warning');
+                loadSettings();
+            }
+        }
+
+        function saveSettings() {
+            // Animate save button
+            const saveButton = event.target;
+            const originalText = saveButton.textContent;
+            
+            saveButton.textContent = 'جاري الحفظ...';
+            saveButton.disabled = true;
+            
+            // Simulate save operation
+            setTimeout(() => {
+                saveButton.textContent = 'تم الحفظ!';
+                saveButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                saveButton.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    saveButton.textContent = originalText;
+                    saveButton.disabled = false;
+                    saveButton.classList.remove('bg-green-600');
+                    saveButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                }, 2000);
+                
+                showNotification('تم حفظ الإعدادات بنجاح', 'success');
+            }, 1000);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 transform translate-x-full`;
+            
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                info: 'bg-blue-600',
+                warning: 'bg-yellow-600'
+            };
+            
+            notification.className += ` ${colors[type] || colors.info}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
